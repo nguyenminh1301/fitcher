@@ -560,4 +560,3 @@ button.fc-composer-pack.src-switch:hover { background: var(--control-transparent
 
 /* The public demo's locked forms (components/ui/DemoLock.tsx): a fieldset that adds no box of its own. */
 .demo-locked { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
-.demo-key-note { display: inline-flex; align-items: center; gap: 6px; }
