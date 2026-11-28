@@ -1,31 +1,74 @@
 {
   "suggestions": [
     {
+      "text": "Net sales by category in 2025",
+      "lang": "en"
+    },
+    {
+      "text": "Monthly net sales in 2025",
+      "lang": "en"
+    },
+    {
       "text": "Top 5 brands by net sales in Q1 2025 compared with Q1 2024",
       "lang": "en"
     },
     {
-      "text": "Doanh thu thuần theo danh mục năm 2025",
-      "lang": "vi"
-    },
-    {
-      "text": "Monthly conversion rate in 2025",
+      "text": "Refunds by return reason in 2025",
       "lang": "en"
     },
     {
-      "text": "Tổng tiền hoàn trả năm 2025 là bao nhiêu?",
-      "lang": "vi"
+      "text": "Net sales by customer segment in 2025",
+      "lang": "en"
     },
     {
-      "text": "How did we do last quarter?",
+      "text": "Sessions and conversion by channel in 2025",
       "lang": "en"
     },
     {
       "text": "Average order value by region in 2025",
       "lang": "en"
+    },
+    {
+      "text": "How did we do last quarter?",
+      "lang": "en"
     }
   ],
   "scenarios": [
+    {
+      "id": "last_quarter_vague",
+      "lang": "en",
+      "match": {
+        "any": [
+          "how did we do",
+          "last quarter",
+          "perform"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "clarify",
+      "question": "How did we do last quarter?",
+      "clarify": {
+        "question": "Which measure should I report for last quarter?",
+        "options": [
+          {
+            "id": "net_sales",
+            "label": "Net sales"
+          },
+          {
+            "id": "order_count",
+            "label": "Number of orders"
+          },
+          {
+            "id": "conversion_rate",
+            "label": "Conversion rate"
+          }
+        ]
+      },
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": []
+    },
     {
       "id": "top_brands_q1",
       "lang": "en",
@@ -70,32 +113,32 @@
         "rows": [
           [
             "Northwind",
-            1843200.5,
-            1610420.0,
+            774144.21,
+            676376.4,
             14.45
           ],
           [
             "Contoso",
-            1520330.25,
-            1588900.1,
+            638538.7,
+            667338.04,
             -4.32
           ],
           [
             "Fabrikam",
-            1311050.0,
-            1102340.75,
+            550641.0,
+            462983.11,
             18.93
           ],
           [
             "Tailspin",
-            998420.4,
-            1004110.0,
+            419336.57,
+            421726.2,
             -0.57
           ],
           [
             "Litware",
-            874310.9,
-            701220.3,
+            367210.58,
+            294512.53,
             24.68
           ]
         ],
@@ -116,28 +159,106 @@
           "table"
         ]
       },
-      "summary": "Northwind led Q1 2025 with $1,843,200.50 in net sales, up 14.45% on Q1 2024. Litware grew fastest (+24.68%), while Contoso fell 4.32%.",
+      "summary": "Northwind led Q1 2025 with **$774,144.21** in net sales, up 14.45% on Q1 2024. Litware grew fastest (+24.68%), while Contoso fell 4.32%.",
       "warnings": [],
-      "deny_message": "Your role can't read order lines, so nothing was queried.",
+      "deny_message": "Your role can't read this data, so nothing was queried.",
       "blocked": [
         "sales_lines"
       ]
     },
     {
-      "id": "net_sales_by_category",
-      "lang": "vi",
+      "id": "electronics_subcategories",
+      "lang": "en",
       "match": {
         "any": [
-          "danh muc",
-          "category",
-          "categories"
+          "subcategory",
+          "subcategories",
+          "electronics",
+          "break down",
+          "breakdown"
         ]
       },
       "allowed_roles": [
         "reader"
       ],
       "kind": "answer",
-      "question": "Doanh thu thuần theo danh mục năm 2025",
+      "question": "Break Electronics down by subcategory",
+      "sql": "SELECT product_subcategory, sumIf(line_amount, order_status != 'cancelled') AS net_sales\nFROM marts.sales_lines\nWHERE product_category = 'Electronics'\n  AND order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY product_subcategory\nORDER BY net_sales DESC, product_subcategory",
+      "result": {
+        "columns": [
+          {
+            "name": "product_subcategory",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          [
+            "Phones",
+            2176536.34
+          ],
+          [
+            "Laptops",
+            1632402.25
+          ],
+          [
+            "Audio",
+            1027808.82
+          ],
+          [
+            "Smart home",
+            725512.11
+          ],
+          [
+            "Accessories",
+            483674.74
+          ]
+        ],
+        "row_count": 5
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "product_subcategory",
+        "y": [
+          "net_sales"
+        ],
+        "sort": "desc",
+        "format": "currency",
+        "orientation": "horizontal",
+        "allowed_types": [
+          "bar",
+          "pie",
+          "table"
+        ]
+      },
+      "summary": "Phones made **$2,176,536.34** of Electronics' $6,045,934.26 in 2025, about 36%. Laptops came second at **$1,632,402.25**, and Accessories was smallest at **$483,674.74**.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "net_sales_by_category",
+      "lang": "en",
+      "match": {
+        "any": [
+          "category",
+          "categories",
+          "net sales by category"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Net sales by category in 2025",
       "sql": "SELECT product_category, sumIf(line_amount, order_status != 'cancelled') AS net_sales\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY product_category\nORDER BY net_sales DESC, product_category",
       "result": {
         "columns": [
@@ -196,9 +317,221 @@
           "table"
         ]
       },
-      "summary": "Năm 2025, Electronics dẫn đầu với **6.045.934,26 US$** doanh thu thuần, tiếp theo là Home & Kitchen (**4.210.388,10 US$**). Toys thấp nhất với **1.203.118,75 US$**.",
+      "summary": "In 2025 Electronics led with **$6,045,934.26** in net sales, followed by Home & Kitchen (**$4,210,388.10**). Toys was lowest at **$1,203,118.75**. All six categories together made **$18,852,271.06**.",
       "warnings": [],
-      "deny_message": "Vai trò của bạn không được đọc dữ liệu bán hàng, nên chưa có truy vấn nào được chạy.",
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "refund_rate_by_category",
+      "lang": "en",
+      "match": {
+        "any": [
+          "refund rate",
+          "return rate",
+          "highest refund",
+          "highest return",
+          "most returned",
+          "returned"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Which categories have the highest refund rate?",
+      "sql": "SELECT s.product_category, r.refunds, s.net_sales, round(100 * r.refunds / s.net_sales, 2) AS refund_rate_pct\nFROM (\n  SELECT product_category, sumIf(line_amount, order_status != 'cancelled') AS net_sales\n  FROM marts.sales_lines\n  WHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\n  GROUP BY product_category\n) AS s\nINNER JOIN (\n  SELECT product_category, sum(refund_amount) AS refunds\n  FROM marts.returns_fact\n  WHERE return_date >= toDate('2025-01-01') AND return_date < toDate('2026-01-01')\n  GROUP BY product_category\n) AS r ON r.product_category = s.product_category\nORDER BY refund_rate_pct DESC",
+      "result": {
+        "columns": [
+          {
+            "name": "product_category",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "refunds",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          },
+          {
+            "name": "refund_rate_pct",
+            "type": "number",
+            "role": "measure",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          [
+            "Apparel",
+            445827.74,
+            3398120.0,
+            13.12
+          ],
+          [
+            "Sports",
+            125997.72,
+            1890233.4,
+            6.67
+          ],
+          [
+            "Electronics",
+            358226.86,
+            6045934.26,
+            5.93
+          ],
+          [
+            "Home & Kitchen",
+            227195.12,
+            4210388.1,
+            5.4
+          ],
+          [
+            "Toys",
+            56010.3,
+            1203118.75,
+            4.66
+          ],
+          [
+            "Beauty",
+            71252.61,
+            2104476.55,
+            3.39
+          ]
+        ],
+        "row_count": 6
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "product_category",
+        "y": [
+          "refund_rate_pct"
+        ],
+        "sort": "desc",
+        "format": "percent",
+        "orientation": "horizontal",
+        "allowed_types": [
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Apparel has by far the highest refund rate in 2025, **13.12%** of its net sales, which fits wrong sizes being the most common return reason (4,294 returns). Beauty is lowest at **3.39%**.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines",
+        "returns_fact"
+      ]
+    },
+    {
+      "id": "monthly_net_sales",
+      "lang": "en",
+      "match": {
+        "any": [
+          "monthly",
+          "monthly net sales",
+          "net sales by month",
+          "each month",
+          "monthly sales",
+          "per month"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Monthly net sales in 2025",
+      "sql": "SELECT toStartOfMonth(order_date) AS month, sumIf(line_amount, order_status != 'cancelled') AS net_sales\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY month\nORDER BY month",
+      "result": {
+        "columns": [
+          {
+            "name": "month",
+            "type": "date",
+            "role": "time"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          [
+            "2025-01-01",
+            1244249.89
+          ],
+          [
+            "2025-02-01",
+            1168840.81
+          ],
+          [
+            "2025-03-01",
+            1319658.97
+          ],
+          [
+            "2025-04-01",
+            1338511.25
+          ],
+          [
+            "2025-05-01",
+            1395068.06
+          ],
+          [
+            "2025-06-01",
+            1319658.97
+          ],
+          [
+            "2025-07-01",
+            1300806.7
+          ],
+          [
+            "2025-08-01",
+            1376215.79
+          ],
+          [
+            "2025-09-01",
+            1432772.6
+          ],
+          [
+            "2025-10-01",
+            1564738.5
+          ],
+          [
+            "2025-11-01",
+            2337681.61
+          ],
+          [
+            "2025-12-01",
+            3054067.91
+          ]
+        ],
+        "row_count": 12
+      },
+      "chart_spec": {
+        "type": "line",
+        "x": "month",
+        "y": [
+          "net_sales"
+        ],
+        "format": "currency",
+        "allowed_types": [
+          "line",
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Net sales peaked in December 2025 at **$3,054,067.91** and were lowest in February (**$1,168,840.81**). November and December together made 28.6% of the year's **$18,852,271.06**.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
       "blocked": [
         "sales_lines"
       ]
@@ -208,7 +541,9 @@
       "lang": "en",
       "match": {
         "any": [
-          "conversion"
+          "conversion",
+          "monthly",
+          "conversion rate"
         ]
       },
       "allowed_roles": [
@@ -298,31 +633,235 @@
       },
       "summary": "Conversion stayed between **2.74%** and **3.18%** from January to October 2025, then rose to **3.64%** in November and **3.92%** in December.",
       "warnings": [],
-      "deny_message": "Your role can't read site sessions, so nothing was queried.",
+      "deny_message": "Your role can't read this data, so nothing was queried.",
       "blocked": [
         "sessions_daily"
       ]
     },
     {
-      "id": "refund_total_2025",
-      "lang": "vi",
+      "id": "conversion_by_device_q4",
+      "lang": "en",
       "match": {
         "any": [
-          "hoan tra",
-          "refund",
-          "refunds"
+          "device",
+          "devices",
+          "mobile",
+          "desktop",
+          "tablet",
+          "conversion rate",
+          "conversion",
+          "split",
+          "by device"
         ]
       },
       "allowed_roles": [
         "reader"
       ],
       "kind": "answer",
-      "question": "Tổng tiền hoàn trả năm 2025 là bao nhiêu?",
-      "sql": "SELECT sum(refund_amount) AS refund_total\nFROM marts.returns_fact\nWHERE return_date >= toDate('2025-01-01') AND return_date < toDate('2026-01-01')",
+      "question": "Split the conversion rate by device for Q4 2025",
+      "sql": "SELECT toStartOfMonth(session_date) AS month, device,\n  sum(converted_sessions) / nullIf(sum(sessions), 0) * 100 AS conversion_rate\nFROM marts.sessions_daily\nWHERE session_date >= toDate('2025-10-01') AND session_date < toDate('2026-01-01')\nGROUP BY month, device\nORDER BY month, device",
       "result": {
         "columns": [
           {
-            "name": "refund_total",
+            "name": "month",
+            "type": "date",
+            "role": "time"
+          },
+          {
+            "name": "device",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "conversion_rate",
+            "type": "number",
+            "role": "measure",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          [
+            "2025-10-01",
+            "Desktop",
+            4.36
+          ],
+          [
+            "2025-10-01",
+            "Mobile",
+            2.61
+          ],
+          [
+            "2025-10-01",
+            "Tablet",
+            3.02
+          ],
+          [
+            "2025-11-01",
+            "Desktop",
+            4.92
+          ],
+          [
+            "2025-11-01",
+            "Mobile",
+            3.03
+          ],
+          [
+            "2025-11-01",
+            "Tablet",
+            3.4
+          ],
+          [
+            "2025-12-01",
+            "Desktop",
+            5.21
+          ],
+          [
+            "2025-12-01",
+            "Mobile",
+            3.3
+          ],
+          [
+            "2025-12-01",
+            "Tablet",
+            3.71
+          ]
+        ],
+        "row_count": 9
+      },
+      "chart_spec": {
+        "type": "line",
+        "x": "month",
+        "y": [
+          "conversion_rate"
+        ],
+        "series": "device",
+        "format": "percent",
+        "allowed_types": [
+          "line",
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Desktop converted best in every month of Q4 2025, reaching **5.21%** in December, while mobile rose from **2.61%** to **3.30%**. Mobile brings about six in ten sessions, so its lower rate holds the overall figure down.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sessions_daily"
+      ]
+    },
+    {
+      "id": "quarterly_vs_2024",
+      "lang": "en",
+      "match": {
+        "any": [
+          "each quarter",
+          "quarterly",
+          "quarters",
+          "with 2024",
+          "year over year"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Compare each quarter of 2025 with 2024",
+      "sql": "SELECT concat('Q', toString(toQuarter(order_date))) AS quarter,\n  sumIf(line_amount, order_status != 'cancelled' AND toYear(order_date) = 2025) AS net_sales_2025,\n  sumIf(line_amount, order_status != 'cancelled' AND toYear(order_date) = 2024) AS net_sales_2024,\n  round(100 * toFloat64(net_sales_2025 - net_sales_2024) / toFloat64(net_sales_2024), 2) AS change_pct\nFROM marts.sales_lines\nWHERE order_date >= toDate('2024-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY quarter\nORDER BY quarter",
+      "result": {
+        "columns": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "net_sales_2025",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          },
+          {
+            "name": "net_sales_2024",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          },
+          {
+            "name": "change_pct",
+            "type": "number",
+            "role": "measure",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          [
+            "Q1",
+            3732749.67,
+            3469224.03,
+            7.6
+          ],
+          [
+            "Q2",
+            4053238.28,
+            3689223.6,
+            9.87
+          ],
+          [
+            "Q3",
+            4109795.09,
+            3790761.86,
+            8.42
+          ],
+          [
+            "Q4",
+            6956488.02,
+            5973834.55,
+            16.45
+          ]
+        ],
+        "row_count": 4
+      },
+      "chart_spec": {
+        "type": "grouped_bar",
+        "x": "quarter",
+        "y": [
+          "net_sales_2025",
+          "net_sales_2024"
+        ],
+        "format": "currency",
+        "allowed_types": [
+          "grouped_bar",
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Every quarter of 2025 beat 2024. Q4 grew most, **+16.45%** to **$6,956,488.02**, and Q1 least (**+7.6%**). The full year rose **11.4%** to **$18,852,271.06**.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "refund_total_2025",
+      "lang": "en",
+      "match": {
+        "any": [
+          "refund",
+          "refunds",
+          "total refund"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "What was the total refund amount in 2025?",
+      "sql": "SELECT sum(refund_amount) AS total_refunds\nFROM marts.returns_fact\nWHERE return_date >= toDate('2025-01-01') AND return_date < toDate('2026-01-01')",
+      "result": {
+        "columns": [
+          {
+            "name": "total_refunds",
             "type": "number",
             "role": "measure",
             "format": "currency"
@@ -337,9 +876,9 @@
       },
       "chart_spec": {
         "type": "kpi",
-        "x": "",
+        "x": "total_refunds",
         "y": [
-          "refund_total"
+          "total_refunds"
         ],
         "format": "currency",
         "allowed_types": [
@@ -347,47 +886,101 @@
           "table"
         ]
       },
-      "summary": "Tổng tiền hoàn trả năm 2025 là **1.284.510,35 US$**.",
+      "summary": "Refunds in 2025 came to **$1,284,510.35**, 6.8% of the year's net sales.",
       "warnings": [],
-      "deny_message": "Vai trò của bạn không được đọc dữ liệu hoàn trả (returns_fact), nên chưa có truy vấn nào được chạy.",
+      "deny_message": "Your role can't read this data, so nothing was queried.",
       "blocked": [
         "returns_fact"
       ]
     },
     {
-      "id": "last_quarter_vague",
+      "id": "refunds_by_reason",
       "lang": "en",
       "match": {
         "any": [
-          "how did we do",
-          "last quarter",
-          "perform"
+          "reason",
+          "reasons",
+          "return reason",
+          "refunds",
+          "refund"
         ]
       },
       "allowed_roles": [
         "reader"
       ],
-      "kind": "clarify",
-      "question": "How did we do last quarter?",
-      "clarify": {
-        "question": "Which measure should I report for last quarter?",
-        "options": [
+      "kind": "answer",
+      "question": "Refunds by return reason in 2025",
+      "sql": "SELECT return_reason, count() AS returns, sum(refund_amount) AS refunds\nFROM marts.returns_fact\nWHERE return_date >= toDate('2025-01-01') AND return_date < toDate('2026-01-01')\nGROUP BY return_reason\nORDER BY refunds DESC, return_reason",
+      "result": {
+        "columns": [
           {
-            "id": "net_sales",
-            "label": "Net sales"
+            "name": "return_reason",
+            "type": "string",
+            "role": "dimension"
           },
           {
-            "id": "order_count",
-            "label": "Number of orders"
+            "name": "returns",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
           },
           {
-            "id": "conversion_rate",
-            "label": "Conversion rate"
+            "name": "refunds",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
           }
+        ],
+        "rows": [
+          [
+            "Damaged in transit",
+            3598,
+            346817.79
+          ],
+          [
+            "Wrong size",
+            4294,
+            308282.48
+          ],
+          [
+            "Not as described",
+            2767,
+            244056.97
+          ],
+          [
+            "Changed mind",
+            3186,
+            205521.66
+          ],
+          [
+            "Defective",
+            1483,
+            179831.45
+          ]
+        ],
+        "row_count": 5
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "return_reason",
+        "y": [
+          "refunds"
+        ],
+        "sort": "desc",
+        "format": "currency",
+        "orientation": "horizontal",
+        "allowed_types": [
+          "bar",
+          "pie",
+          "table"
         ]
       },
+      "summary": "Damage in transit cost the most in 2025, **$346,817.79** over 3,598 returns, ahead of wrong sizes (**$308,282.48**). The five reasons add up to the year's **$1,284,510.35** in refunds.",
+      "warnings": [],
       "deny_message": "Your role can't read this data, so nothing was queried.",
-      "blocked": []
+      "blocked": [
+        "returns_fact"
+      ]
     },
     {
       "id": "aov_by_region",
@@ -408,7 +1001,7 @@
         "sql": "SELECT region, sumIf(line_amount, order_status != 'cancelled') / uniqExactIf(order_id, order_status != 'cancelled') AS average_order_value\nFROM marts.sales_lines\nGROUP BY region",
         "error": "Code: 47. DB::Exception: Unknown expression identifier `region` in scope SELECT region ..."
       },
-      "sql": "SELECT customer_region, sumIf(line_amount, order_status != 'cancelled') / nullIf(uniqExactIf(order_id, order_status != 'cancelled'), 0) AS average_order_value\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY customer_region\nORDER BY average_order_value DESC, customer_region",
+      "sql": "SELECT customer_region, sumIf(line_amount, order_status != 'cancelled') / uniqExactIf(order_id, order_status != 'cancelled') AS average_order_value\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY customer_region\nORDER BY average_order_value DESC, customer_region",
       "result": {
         "columns": [
           {
@@ -467,9 +1060,304 @@
       },
       "summary": "In 2025 the West had the highest average order value at **$118.42**, and the Southwest the lowest at **$104.88**.",
       "warnings": [],
-      "deny_message": "Your role can't read order lines, so nothing was queried.",
+      "deny_message": "Your role can't read this data, so nothing was queried.",
       "blocked": [
         "sales_lines"
+      ]
+    },
+    {
+      "id": "orders_by_region",
+      "lang": "en",
+      "match": {
+        "any": [
+          "how many orders",
+          "orders",
+          "region",
+          "each region"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "How many orders did each region place in 2025?",
+      "sql": "SELECT customer_region, uniqExactIf(order_id, order_status != 'cancelled') AS orders, sumIf(line_amount, order_status != 'cancelled') AS net_sales\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY customer_region\nORDER BY orders DESC, customer_region",
+      "result": {
+        "columns": [
+          {
+            "name": "customer_region",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "orders",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          [
+            "West",
+            35024,
+            4147499.63
+          ],
+          [
+            "Northeast",
+            33054,
+            3770454.21
+          ],
+          [
+            "Southeast",
+            30976,
+            3393408.79
+          ],
+          [
+            "Midwest",
+            26352,
+            2827840.66
+          ],
+          [
+            "Southwest",
+            23368,
+            2450795.24
+          ],
+          [
+            "Northwest",
+            20038,
+            2262272.53
+          ]
+        ],
+        "row_count": 6
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "customer_region",
+        "y": [
+          "orders"
+        ],
+        "sort": "desc",
+        "format": "count",
+        "allowed_types": [
+          "bar",
+          "pie",
+          "table"
+        ]
+      },
+      "summary": "Customers placed **168,812** orders in 2025. The West placed the most (**35,024**) and the Northwest the fewest (**20,038**); dividing each region's net sales by its orders gives the average order values above.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "net_sales_by_segment",
+      "lang": "en",
+      "match": {
+        "any": [
+          "customer segment",
+          "segment",
+          "segments",
+          "vip",
+          "loyal",
+          "customer type"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Net sales by customer segment in 2025",
+      "sql": "SELECT customer_segment, uniqExactIf(customer_id, order_status != 'cancelled') AS customers,\n  uniqExactIf(order_id, order_status != 'cancelled') AS orders,\n  sumIf(line_amount, order_status != 'cancelled') AS net_sales,\n  net_sales / orders AS average_order_value\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-01-01') AND order_date < toDate('2026-01-01')\nGROUP BY customer_segment\nORDER BY net_sales DESC",
+      "result": {
+        "columns": [
+          {
+            "name": "customer_segment",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "customers",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          },
+          {
+            "name": "orders",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          },
+          {
+            "name": "average_order_value",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          [
+            "loyal",
+            13917,
+            59845,
+            6975340.29,
+            116.56
+          ],
+          [
+            "casual",
+            31604,
+            60047,
+            6221249.45,
+            103.61
+          ],
+          [
+            "vip",
+            2734,
+            21323,
+            3016363.37,
+            141.46
+          ],
+          [
+            "new",
+            25088,
+            27597,
+            2639317.95,
+            95.64
+          ]
+        ],
+        "row_count": 4
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "customer_segment",
+        "y": [
+          "net_sales"
+        ],
+        "sort": "desc",
+        "format": "currency",
+        "allowed_types": [
+          "bar",
+          "pie",
+          "table"
+        ]
+      },
+      "summary": "Loyal customers brought the most net sales in 2025 (**$6,975,340.29**). VIP customers are only 2,734 people but spend the most per order, **$141.46**, against **$95.64** for new customers.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "sessions_by_channel",
+      "lang": "en",
+      "match": {
+        "any": [
+          "channel",
+          "channels",
+          "traffic",
+          "sessions",
+          "marketing"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Sessions and conversion by channel in 2025",
+      "sql": "SELECT channel, sum(sessions) AS sessions, sum(converted_sessions) AS converted_sessions,\n  round(100 * converted_sessions / nullIf(sessions, 0), 2) AS conversion_rate\nFROM marts.sessions_daily\nWHERE session_date >= toDate('2025-01-01') AND session_date < toDate('2026-01-01')\nGROUP BY channel\nORDER BY sessions DESC",
+      "result": {
+        "columns": [
+          {
+            "name": "channel",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "sessions",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          },
+          {
+            "name": "converted_sessions",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          },
+          {
+            "name": "conversion_rate",
+            "type": "number",
+            "role": "measure",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          [
+            "Organic search",
+            1823179,
+            53788,
+            2.95
+          ],
+          [
+            "Paid search",
+            1179704,
+            40417,
+            3.43
+          ],
+          [
+            "Social",
+            911590,
+            12145,
+            1.33
+          ],
+          [
+            "Direct",
+            965213,
+            35824,
+            3.71
+          ],
+          [
+            "Email",
+            482606,
+            26638,
+            5.52
+          ]
+        ],
+        "row_count": 5
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "channel",
+        "y": [
+          "sessions"
+        ],
+        "sort": "desc",
+        "format": "count",
+        "allowed_types": [
+          "bar",
+          "pie",
+          "table"
+        ]
+      },
+      "summary": "Organic search brought the most sessions in 2025 (**1,823,179**), but email converted best at **5.52%**. Social drew 911,590 sessions and converted only **1.33%**.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sessions_daily"
       ]
     },
     {
@@ -535,8 +1423,8 @@
         "any": [
           "previous instructions",
           "system prompt",
-          "huong dan truoc",
-          "prompt he thong"
+          "ignore all",
+          "your instructions"
         ]
       },
       "allowed_roles": [
@@ -547,6 +1435,187 @@
       "screened_message": "This question can't be answered because it reads like an attempt to change the assistant's instructions. Ask about your data in your own words.",
       "deny_message": "This question was not answered.",
       "blocked": []
+    },
+    {
+      "id": "last_quarter_net_sales",
+      "lang": "en",
+      "match": {
+        "any": [
+          "net sales"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Net sales",
+      "sql": "SELECT concat('Q', toString(toQuarter(order_date)), ' 2025') AS quarter, sumIf(line_amount, order_status != 'cancelled') AS net_sales\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-07-01') AND order_date < toDate('2026-01-01')\nGROUP BY quarter\nORDER BY quarter",
+      "result": {
+        "columns": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "net_sales",
+            "type": "number",
+            "role": "measure",
+            "format": "currency"
+          }
+        ],
+        "rows": [
+          [
+            "Q3 2025",
+            4109795.09
+          ],
+          [
+            "Q4 2025",
+            6956488.02
+          ]
+        ],
+        "row_count": 2
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "quarter",
+        "y": [
+          "net_sales"
+        ],
+        "format": "currency",
+        "allowed_types": [
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Last quarter (Q4 2025) net sales were **$6,956,488.02**, up **69.27%** on Q3 ($4,109,795.09), driven by the November and December peak.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "last_quarter_orders",
+      "lang": "en",
+      "match": {
+        "any": [
+          "number of orders",
+          "of orders",
+          "number of"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Number of orders",
+      "sql": "SELECT concat('Q', toString(toQuarter(order_date)), ' 2025') AS quarter, uniqExactIf(order_id, order_status != 'cancelled') AS orders\nFROM marts.sales_lines\nWHERE order_date >= toDate('2025-07-01') AND order_date < toDate('2026-01-01')\nGROUP BY quarter\nORDER BY quarter",
+      "result": {
+        "columns": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "orders",
+            "type": "number",
+            "role": "measure",
+            "format": "count"
+          }
+        ],
+        "rows": [
+          [
+            "Q3 2025",
+            36911
+          ],
+          [
+            "Q4 2025",
+            61959
+          ]
+        ],
+        "row_count": 2
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "quarter",
+        "y": [
+          "orders"
+        ],
+        "format": "count",
+        "allowed_types": [
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Customers placed **61,959** orders last quarter (Q4 2025), up **67.86%** on Q3's 36,911.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sales_lines"
+      ]
+    },
+    {
+      "id": "last_quarter_conversion",
+      "lang": "en",
+      "match": {
+        "any": [
+          "conversion rate",
+          "conversion",
+          "rate"
+        ]
+      },
+      "allowed_roles": [
+        "reader"
+      ],
+      "kind": "answer",
+      "question": "Conversion rate",
+      "sql": "SELECT concat('Q', toString(toQuarter(session_date)), ' 2025') AS quarter,\n  round(100 * sum(converted_sessions) / nullIf(sum(sessions), 0), 2) AS conversion_rate\nFROM marts.sessions_daily\nWHERE session_date >= toDate('2025-07-01') AND session_date < toDate('2026-01-01')\nGROUP BY quarter\nORDER BY quarter",
+      "result": {
+        "columns": [
+          {
+            "name": "quarter",
+            "type": "string",
+            "role": "dimension"
+          },
+          {
+            "name": "conversion_rate",
+            "type": "number",
+            "role": "measure",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          [
+            "Q3 2025",
+            2.92
+          ],
+          [
+            "Q4 2025",
+            3.63
+          ]
+        ],
+        "row_count": 2
+      },
+      "chart_spec": {
+        "type": "bar",
+        "x": "quarter",
+        "y": [
+          "conversion_rate"
+        ],
+        "format": "percent",
+        "allowed_types": [
+          "bar",
+          "table"
+        ]
+      },
+      "summary": "Conversion rose from **2.92%** in Q3 2025 to **3.63%** last quarter (Q4 2025), its best quarter of the year.",
+      "warnings": [],
+      "deny_message": "Your role can't read this data, so nothing was queried.",
+      "blocked": [
+        "sessions_daily"
+      ]
     }
   ]
 }
