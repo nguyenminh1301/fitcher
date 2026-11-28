@@ -26,8 +26,7 @@ describe("public demo lock", () => {
 
     expect(key.disabled).toBe(true);
     expect(key.value).toBe("");
-    expect(screen.getByText(NOTICE)).toBeTruthy();
-    expect(key.getAttribute("aria-describedby")).toContain(screen.getByText(NOTICE).closest("[id]")?.id ?? "missing");
+    expect(key.placeholder).toBe(NOTICE);
   });
 
   it("keeps the key field editable in the installed app", () => {
@@ -35,7 +34,7 @@ describe("public demo lock", () => {
 
     expect(key.disabled).toBe(false);
     expect(key.value).toBe("sk-typed");
-    expect(screen.queryByText(NOTICE)).toBeNull();
+    expect(key.placeholder).not.toBe(NOTICE);
   });
 
   it("disables every control of a locked form in the demo only", () => {

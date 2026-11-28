@@ -9,12 +9,6 @@ import { Icon } from "@/components/brand/Icon";
 import { DEMO } from "@/lib/api/sources";
 import { useI18n } from "@/lib/i18n/react";
 
-/** The line under a locked key field. */
-export function DemoKeyNotice({ id }: { id?: string }) {
-  const { t } = useI18n();
-  return <span className="fc-field-help demo-key-note" id={id} role="note"><Icon name="lock" />{t("sample.keyLocked")}</span>;
-}
-
 /** Why nothing can be connected or changed in the demo. */
 export function DemoLockedBanner() {
   const { t } = useI18n();

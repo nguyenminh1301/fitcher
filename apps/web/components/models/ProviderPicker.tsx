@@ -4,14 +4,13 @@
 // providers show first; the rest open under "More providers", grouped as model services, servers on this
 // computer and any other OpenAI-compatible endpoint. The chosen card opens its fields underneath: a key with
 // a link to the page that creates it, the address of a server, and OpenRouter's note on free models. The public
-// demo locks the key field and says why (components/ui/DemoLock.tsx).
+// demo locks the key field and says why in its placeholder.
 
 import { useId, useState } from "react";
 
 import { Icon } from "@/components/brand/Icon";
 import { asksAddress, asksName, PRESETS, presetById, type ProviderPreset } from "@/components/models/presets";
 import { ProviderLogo } from "@/components/models/ProviderLogo";
-import { DemoKeyNotice } from "@/components/ui/DemoLock";
 import { DEMO } from "@/lib/api/sources";
 import { useI18n } from "@/lib/i18n/react";
 
@@ -140,12 +139,13 @@ function Fields({ preset, apiKey, onApiKey, address, onAddress, name, onName, er
           </div>
           <div className="fc-input-wrap">
             <Icon name="key" />
-            <input id={keyId} className="fc-input" type="password" value={demo ? "" : apiKey} placeholder={t("onboarding.keyPlaceholder")}
+            <input id={keyId} className="fc-input" type="password" value={demo ? "" : apiKey}
+              placeholder={demo ? t("sample.keyLocked") : t("onboarding.keyPlaceholder")} title={demo ? t("sample.keyLocked") : undefined}
               autoComplete="off" spellCheck={false} disabled={disabled || demo} aria-invalid={error ? true : undefined}
-              aria-describedby={`${error ? `${errorId} ` : ""}${keyId}-help`} onChange={(event) => onApiKey(event.target.value)} />
+              aria-describedby={demo ? undefined : `${error ? `${errorId} ` : ""}${keyId}-help`} onChange={(event) => onApiKey(event.target.value)} />
           </div>
           {errorLine}
-          {demo ? <DemoKeyNotice id={`${keyId}-help`} /> : <span className="fc-field-help" id={`${keyId}-help`}>{t("onboarding.keyHelp")}</span>}
+          {demo ? null : <span className="fc-field-help" id={`${keyId}-help`}>{t("onboarding.keyHelp")}</span>}
         </div>
       )}
       {preset.id === "openrouter" ? (
