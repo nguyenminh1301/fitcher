@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- The locked `ws` test dependency of the web app (pulled in by `jsdom`) is updated from 8.22.1 to 8.23.1, which fixes the advisory about unbounded automatic pong responses that the dependency audit reported.
 - The locked `filelock` dependency of the api is updated from 4.2.4 to 4.3.3, which fixes the advisories the dependency audit reported against 4.2.4.
 - The `fitcher-demo` image and any other demo build show the sample conversations and answers again: the build was made from `apps/web` alone, so the active pack's sample data under `packs/` was missing and every page was empty. The demo build now copies `console.json` and `scenarios.json` of `ACTIVE_PACK` into `public/sample/` (`apps/web/scripts/copy-demo-sample.mjs`) and fails when they are missing.
 - A long category label of a horizontal bar chart, such as "Iced Caramel Latte", is no longer cut off at the chart's left edge: charts measured their labels with the font name "inherit", which ECharts cannot measure, so the room they left was sized for a default font while the labels were drawn in Inter. Charts now measure with the page's font once it has loaded.
