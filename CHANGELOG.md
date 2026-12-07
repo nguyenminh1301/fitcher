@@ -4,11 +4,14 @@
 
 ### Added
 
+- A `fitcher` command for Linux, macOS and Windows (`scripts/launcher`, installed by a one-line `install.sh` or `install.ps1`) replaces the long `docker run` command: `fitcher start`, `open`, `status`, `logs`, `backup`, `upgrade`, `stop` and `remove`. It only wraps Docker and keeps the data in the `fitcher-data` volume.
+- [docs/api.md](docs/api.md) holds the API guide that was in the README.
 - The public demo (the web app built with `NEXT_PUBLIC_FITCHER_DEMO=1`) shows the Models, Sources and Security pages instead of an error, as an instance with no provider and no source: every API key field is locked and empty with "Don't put your api key on a random website 🙂" written inside it, and the add-provider, add-source, embedding, classifier, owner password and question limit controls are disabled with a note to install fitcher. The installed app keeps every field editable.
 - The demo can be deployed to Vercel from `apps/web`; [docs/install.md](docs/install.md#public-demo-on-vercel) gives the settings.
 
 ### Changed
 
+- The README is reorganised for a first-time reader: badges, a table of contents, a quick start built on the `fitcher` command, a compact feature table and a documentation index. The API guide moved to `docs/api.md` and the development checks and repository layout moved to `CONTRIBUTING.md`.
 - The demo's sample source is all in English and answers more questions: ten sample conversations, several with follow-ups, a chart change, a clarifying question, a blocked prompt injection and a repaired query, and seventeen answerable questions on monthly and quarterly net sales, electronics subcategories, refunds by reason and category, orders and average order value by region, customer segments, channels and device conversion. Every figure follows from one set of 2025 and 2024 totals, so answers agree with each other, and picking an option of the "last quarter" clarifying question now answers it instead of asking again.
 - A disabled text field shows the not-allowed mouse cursor, like a disabled button.
 - The README describes the 1.0.0 product as a user meets it: sources made ready to answer in one click, model chains picked from free or best models, the six console areas, the one-container layout and the `clarify_option` and question-limit API. A new light and dark animation of a question becoming a chart and its SQL replaces the two recordings of the 0.0.x interface.

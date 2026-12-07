@@ -3,49 +3,117 @@
   <img alt="Fitcher: ask your data in plain language, get SQL, tables and charts back" src="docs/brand/banner/fitcher-banner-light.png" width="100%">
 </picture>
 
+<p align="center">
+  <a href="https://github.com/nguyenminh1301/fitcher/releases"><img alt="Release" src="https://img.shields.io/github/v/release/nguyenminh1301/fitcher?sort=semver"></a>
+  <a href="https://github.com/nguyenminh1301/fitcher/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/nguyenminh1301/fitcher/ci.yml?branch=develop&label=CI"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/docker-linux%2Famd64%20%7C%20linux%2Farm64-2496ED">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
 Fitcher answers questions about your own data. Connect a database or upload a spreadsheet, ask in English or Vietnamese, for example "Which drink brought in the most money last month?", and it replies with a chart, a table, a short summary and the read-only SQL it ran to get every number.
 
-It runs on your machine with one Docker command, works with the AI provider you choose (or a model on your own computer), and is open source under the MIT License.
+It runs on your machine, works with the AI provider you choose (or a model on your own computer), sends no telemetry, and is open source under the MIT License.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/fitcher-ask-dark.gif">
   <img alt="A question typed into fitcher: which drink brought in the most money last month. fitcher checks the question step by step, answers with a ranked bar chart topped by Iced Caramel Latte at 3,771.04, and shows the read-only SQL behind it" src="docs/media/fitcher-ask-light.gif" width="100%">
 </picture>
 
-## What you can do with it
+## Contents
 
-| Feature | What it means for you |
-| --- | --- |
-| Ask about your data | Ask for rankings, trends, comparisons between periods and filtered totals. Relative periods such as "last quarter" use the source's fiscal calendar and your time zone, and "in total" or "overall" asks about all the data. |
-| Hold a conversation | Ask a follow-up and it reuses the previous query. Ask to see the answer as a line chart and it redraws without querying again. Ask what a term means and it answers from what fitcher knows about the source and its documents. |
-| Get asked back | When a question is unclear, fitcher asks which meaning you intended and offers options to pick, including "All data" when a period is missing. The option you pick is applied as it is, so the same question is never asked twice. |
-| Read only what you chose | Each source answers only from the tables you chose for it. A question about other data is refused before any SQL is written, and every query runs as a database user that can read only those tables. |
-| Bring in a source in one click | Connect PostgreSQL, MySQL, MariaDB or SQL Server, or upload a CSV, Excel or Parquet file, choose the tables and make the source ready to answer. fitcher profiles the tables and drafts what it needs to know; drafted items answer at once and show as unreviewed until you approve them. |
-| Pick your models | Add OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Groq, Mistral, Ollama or any OpenAI-compatible endpoint. fitcher picks a chain of models for each task, free models only or the best ones, and moves to the next model when one fails or hits its limit. |
-| Check the work | Each answer shows the SQL it ran and the steps it took, and the console opens the full trace, cost and access decisions of any run. |
-| Stay safe | Every question is screened for prompt injection before it reaches an AI model. By default the screener records its verdict, shown on the Query log, and lets the question through; blocking is switched on once it is accurate enough in both languages. |
-
-The chat comes with a console of six areas: Overview, Sources, Documents, Quality, Activity and Settings. Both speak English and Vietnamese, follow light and dark themes, and work on desktop and phone.
+- [Quick start](#quick-start)
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Connecting your data](#connecting-your-data)
+- [Quality](#quality)
+- [Documentation](#documentation)
+- [Contributing](#contributing)
+- [Status and support](#status-and-support)
+- [Data and licences](#data-and-licences)
 
 ## Quick start
 
-You need Docker. Start fitcher with one command:
+**Requirements:** [Docker](https://docs.docker.com/get-docker/) and about 4 GB of free memory, on Linux, macOS or Windows (x86-64 or ARM64).
+
+Install the `fitcher` command, then start the app:
+
+```bash
+# Linux and macOS
+curl -fsSL https://raw.githubusercontent.com/nguyenminh1301/fitcher/main/scripts/launcher/install.sh | sh
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/nguyenminh1301/fitcher/main/scripts/launcher/install.ps1 | iex
+```
+
+```bash
+fitcher start
+```
+
+Open [localhost:3000](http://localhost:3000) and follow the setup: connect a model provider with its key, or a model server on this computer, then connect your data. Everything is kept in one Docker volume, `fitcher-data`.
+
+| Command | What it does |
+| --- | --- |
+| `fitcher start` | Starts fitcher, downloading it on the first run |
+| `fitcher open` | Opens it in the browser |
+| `fitcher status` | Shows whether it runs, its address and its data volume |
+| `fitcher logs` | Follows the logs |
+| `fitcher backup` | Saves the data to `fitcher-backup-<time>.tar.gz` |
+| `fitcher upgrade` | Downloads the latest image and restarts on the same data |
+| `fitcher stop` | Stops it; your data is kept |
+| `fitcher remove` | Removes the container; add `--delete-data` to delete the data too |
+
+The command is a small script that only wraps Docker; read it in [scripts/launcher](scripts/launcher). `FITCHER_PORT` changes the port.
+
+<details>
+<summary>Prefer plain Docker?</summary>
 
 ```bash
 docker run -d --name fitcher -p 127.0.0.1:3000:3000 -v fitcher-data:/data ghcr.io/nguyenminh1301/fitcher
 ```
 
-Open [localhost:3000](http://localhost:3000) and follow the setup: connect a model provider with its key, or a model server on this computer reached as `host.docker.internal` (on Linux add `--add-host=host.docker.internal:host-gateway` to the command), then connect your data. Everything is kept in the `fitcher-data` volume.
+On Linux, add `--add-host=host.docker.internal:host-gateway` to reach a model server or database on the same computer.
 
-[docs/install.md](docs/install.md) covers the first start, settings, local models, memory use and reaching fitcher from other machines; [docs/operations.md](docs/operations.md) backup, restore, upgrades and limits; and [docs/security.md](docs/security.md) the threat model and hardening checklist.
+</details>
 
-To look around without a model key, the sample-data demo runs the web app with made-up data and no backend:
+<details>
+<summary>Try it without a model key</summary>
+
+The sample-data demo runs the web app with made-up data and no backend:
 
 ```bash
 docker run -p 127.0.0.1:3000:3000 ghcr.io/nguyenminh1301/fitcher-demo
 ```
 
 The same demo deploys to Vercel's free plan; [docs/install.md](docs/install.md#public-demo-on-vercel) gives the settings. Its key and password fields are locked, so nobody types a key into a public page.
+
+</details>
+
+[docs/install.md](docs/install.md) covers settings, local models, memory use and reaching fitcher from other machines. [docs/operations.md](docs/operations.md) covers backup, restore, upgrades and limits.
+
+## Features
+
+| | |
+| --- | --- |
+| **Ask in plain language** | Rankings, trends, comparisons between periods and filtered totals, with relative periods such as "last quarter" read in the source's fiscal calendar and your time zone. |
+| **Hold a conversation** | Follow-ups reuse the previous query, "show it as a line chart" redraws without querying again, and "what does this term mean" is answered from what fitcher knows about the source. |
+| **Get asked back** | An unclear question gets a clarifying question with options to pick, including "All data" when a period is missing. |
+| **Read only what you chose** | Each source answers only from the tables you chose, and every query runs as a database user that can read only those tables. |
+| **Connect in one click** | PostgreSQL, MySQL, MariaDB, SQL Server, or a CSV, Excel or Parquet upload. fitcher profiles the tables and drafts what it needs to know; drafted items answer at once and show as unreviewed until you approve them. |
+| **Choose your models** | OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, Groq, Mistral, Ollama or any OpenAI-compatible endpoint, with a fallback chain of models for each task, free models only or the best ones. |
+| **Check the work** | Every answer shows its SQL and steps, and the console opens the trace, cost and access decisions of any run. |
+| **Stay safe** | Every question is screened for prompt injection before it reaches an AI model. By default the verdict is recorded on the Query log and the question goes through; blocking is switched on once the screener is accurate enough in both languages. |
+
+The chat comes with a console of six areas: Overview, Sources, Documents, Quality, Activity and Settings. Both speak English and Vietnamese, follow light and dark themes, and work on desktop and phone.
 
 ## How it works
 
@@ -55,13 +123,19 @@ fitcher is one Docker container. The web app is the only open port; behind it th
 
 fitcher is a personal app: there are no accounts, and the API answers only the machine it runs on unless an owner password is set and the browser signs in with it.
 
+### How a question is answered
+
 ![How a question is answered](docs/architecture/question-flow.svg)
 
 A question goes through a safety check first. The agent then works out what is being asked, matches the words to the source's metrics, checks that the question is clear and about this data, writes one read-only query, validates and runs it, and picks a chart. If the query fails, the agent fixes it and tries again up to three times; if it still fails, you see the last SQL and the error. Each step shows on screen as it happens, and the numbers in the answer always come from the database, never from the AI model.
 
+### What the agent can read
+
 ![What the agent can read](docs/architecture/access-control.svg)
 
-Making a source ready gives its chosen tables to one read-only database user, which every query runs as, so the database itself stops a query from reading anything else. A question about other data is refused before any SQL is written, and every query and refusal goes to the audit log on the Query log page. The knowledge search only keeps the AI's context small and relevant; the database user's grants are what enforce it.
+Making a source ready gives its chosen tables to one read-only database user, which every query runs as, so the database itself stops a query from reading anything else. A question about other data is refused before any SQL is written, and every query and refusal goes to the audit log on the Query log page. The knowledge search only keeps the AI's context small and relevant; the database user's grants are what enforce it. The [security guide](docs/security.md) has the threat model and a hardening checklist.
+
+### Built with
 
 | Component | Technology |
 | --- | --- |
@@ -72,7 +146,7 @@ Making a source ready gives its chosen tables to one read-only database user, wh
 | App state | SQLite, with provider keys encrypted by the instance's own key |
 | Packaging | One image supervised by s6-overlay |
 
-## Bringing in a new data source
+## Connecting your data
 
 ![Bringing in a new data source](docs/architecture/onboarding.svg)
 
@@ -83,18 +157,6 @@ Making a source ready gives its chosen tables to one read-only database user, wh
 Everything after that is optional. On the Quality pages you can approve or edit each drafted item, run the source's test questions, and turn disliked or failed answers into new examples. Manuals, policies and glossaries can be added on the Documents page once documents are turned on.
 
 Behind the interface, what fitcher knows about a source is a Domain Pack: a set of YAML files checked against a JSON Schema. [packs/](packs/README.md#onboarding-a-company) describes the files and [jobs/](jobs/README.md) the commands that build them by hand.
-
-## Using the API
-
-These examples use the [development setup](CONTRIBUTING.md#development-setup), which publishes the API on port 8000. The API streams each answer as server-sent events. A request from the local machine needs no sign-in; a request that changes something must name the page it comes from in `Origin`, which the example sends:
-
-```bash
-curl -N -H "Content-Type: application/json" -H "Origin: http://127.0.0.1:8000" -d '{"question":"Top 10 best-selling products in Q1 2024 compared with Q1 2025","timezone":"Asia/Ho_Chi_Minh"}' http://127.0.0.1:8000/ask
-```
-
-The stream reports each step as it starts and finishes, then sends the SQL, the result, the chart and the summary. A question that cannot be answered ends with a clarifying question, a refusal, a blocked notice or an error instead. The response names the conversation it started; send that id with the next question to ask a follow-up, and send a clarifying option's id as `clarify_option` to answer with it. Closing the connection stops the run and its database query.
-
-The owner may ask 10 questions a minute by default, and the instance answers 4 at once (1 to 64, set on the Security page or with `PUT /settings/limits`); more wait their turn. The same API manages conversations, sources, models and the console's pages. The [API docs](http://localhost:8000/docs) of a running stack list every endpoint.
 
 ## Quality
 
@@ -107,50 +169,32 @@ Last measured on 2026-11-10 with the development datasets:
 | `ecommerce_twin` | E-commerce | 42 of 45 (93%) | [report](docs/eval/spec-building-fixes-report.md) |
 | `iowa_liquor` | Spirits wholesale | 30 of 35 (86%) | [report](docs/eval/spec-building-fixes-report.md) |
 
-```bash
-docker compose run --rm -v ./build/eval:/app/build/eval api python -m jobs.eval --pack ecommerce_twin --output-dir build/eval
-```
-
 ![Every run is traced](docs/architecture/tracing.svg)
 
 Every run is logged in ClickHouse for 90 days: each step, SQL attempt, model call with its estimated cost, and access decision. The Activity area reads them on its Runs, Query log and Costs pages, and [docs/tracing.md](docs/tracing.md) shows how to read one trace.
 
-## Status
+## Documentation
 
-fitcher 1.0.0 is the first stable release. [CHANGELOG.md](CHANGELOG.md) lists every change since, and the [decisions](docs/DECISIONS.md) and the [master plan](docs/MASTER_PLAN.md) record how the product got here.
-
-## Development
-
-Use Python 3.13 with uv 0.13.6 and Node 24.21.0 with npm 11. Stop the Compose `api` and `web` services before running them on your machine, because they use the same ports.
-
-```bash
-uv sync --project apps/api --frozen
-uv run --project apps/api pytest -c apps/api/pyproject.toml
-```
-
-```bash
-npm --prefix apps/web ci
-npm --prefix apps/web run typecheck
-npm --prefix apps/web run test
-npm --prefix apps/web run build
-npm --prefix apps/web run dev
-```
-
-Unit tests replace every AI model and search call with a fake, so they need no key. In development, `/dev/components` shows the design system. Commit dependency changes together with `apps/api/uv.lock` or `apps/web/package-lock.json`. `python scripts/build_architecture_diagram.py` regenerates the diagrams above and their Excalidraw file.
-
-| Folder | Contents |
+| Guide | What it covers |
 | --- | --- |
-| [apps/api](apps/api) | API, agent and its prompts |
-| [apps/web](apps/web) | Chat app and console |
-| [packs/](packs/README.md) | Domain Packs and their schemas |
-| [dbt/](dbt/README.md) | Models that turn the development datasets into the tables the agent reads |
-| [jobs/](jobs/README.md) | Commands for loading data, building packs, onboarding and evaluation |
-| [infra/](infra/README.md) | Image, process supervision and service configuration |
-| [docs/](docs) | Decisions, guides and evaluation reports |
+| [Install](docs/install.md) | First start, settings, local models, data sources, reaching fitcher from other machines, the public demo |
+| [Operations](docs/operations.md) | Backup, restore, upgrades, an external ClickHouse, limits and load measurements |
+| [Security](docs/security.md) | Threat model and hardening checklist |
+| [Tracing](docs/tracing.md) | Reading a run's steps, SQL attempts, model calls and costs |
+| [API](docs/api.md) | Asking a question and following the stream from your own code |
+| [Domain Packs](packs/README.md) and [Jobs](jobs/README.md) | What fitcher knows about a source and the commands that build it |
+| [Decisions](docs/DECISIONS.md) and [Master plan](docs/MASTER_PLAN.md) | The binding architecture and how the product got here |
 
-### Contributing
+## Contributing
 
-Branch from `develop` and open a pull request back to it. [CONTRIBUTING.md](CONTRIBUTING.md) describes the branch and commit message format, and [SECURITY.md](SECURITY.md) explains how to report a vulnerability.
+Contributions are welcome. Branch from `develop` and open a pull request back to it. [CONTRIBUTING.md](CONTRIBUTING.md) describes the development setup, the checks, and the branch and commit message format.
+
+## Status and support
+
+fitcher 1.0.0 is the first stable release. [CHANGELOG.md](CHANGELOG.md) lists every change since.
+
+- Found a bug or want a feature? [Open an issue](https://github.com/nguyenminh1301/fitcher/issues).
+- Found a vulnerability? Follow [SECURITY.md](SECURITY.md) and do not post it publicly.
 
 ## Data and licences
 
