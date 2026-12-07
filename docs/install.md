@@ -6,6 +6,10 @@ fitcher ships as one image (DECISIONS §3). One container runs the web app, the 
 
 You need Docker and about 4 GB of memory for the container.
 
+The `fitcher` command starts the image and manages it afterwards. Install it with the one-line command for your system from the [README](../README.md#quick-start), then run `fitcher start`. The command creates the container with a restart policy of `unless-stopped`, the loopback-only port, the `fitcher-data` volume and the `host.docker.internal` mapping, and waits until the container is healthy. `fitcher help` lists the commands and the `FITCHER_*` settings (`FITCHER_PORT`, `FITCHER_IMAGE`, `FITCHER_VOLUME`, `FITCHER_CONTAINER`).
+
+The same start without the command:
+
 ```bash
 docker run -d --name fitcher -p 127.0.0.1:3000:3000 -v fitcher-data:/data ghcr.io/nguyenminh1301/fitcher
 ```

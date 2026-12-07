@@ -8,7 +8,7 @@ Chat with the owner in Vietnamese.
 ## Development
 
 The repository is a monorepo scaffold for the architecture in [DECISIONS.md](docs/DECISIONS.md), delivered phase by phase per the [master plan](docs/MASTER_PLAN.md).
-Use the development setup below and the [README](README.md) for the API suite and web checks, and the relevant [phase plan](docs/plans/README.md) before starting phase work.
+Use the development setup and the checks below, and the relevant [phase plan](docs/plans/README.md) before starting phase work.
 Preserve Windows/PowerShell and Linux support.
 Read AGENTS.md or CLAUDE.md and the applicable rules before working.
 Use `.workspace/` for private working output; follow `.workspace/README.md`.
@@ -68,6 +68,38 @@ docker compose run --rm api python -m jobs.ask "Top 10 best-selling products in 
 | ClickHouse | localhost:8123 (HTTP) and localhost:9000 (native) |
 
 All ports listen on the local machine only.
+
+### Checks without Docker
+
+Use Python 3.13 with uv 0.13.6 and Node 24.21.0 with npm 11. Stop the Compose `api` and `web` services before running them on your machine, because they use the same ports.
+
+```bash
+uv sync --project apps/api --frozen
+uv run --project apps/api pytest -c apps/api/pyproject.toml
+```
+
+```bash
+npm --prefix apps/web ci
+npm --prefix apps/web run typecheck
+npm --prefix apps/web run test
+npm --prefix apps/web run build
+npm --prefix apps/web run dev
+```
+
+Unit tests replace every AI model and search call with a fake, so they need no key. In development, `/dev/components` shows the design system. Commit dependency changes together with `apps/api/uv.lock` or `apps/web/package-lock.json`. `python scripts/build_architecture_diagram.py` regenerates the architecture diagrams and their Excalidraw file.
+
+### Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [apps/api](apps/api) | API, agent and its prompts |
+| [apps/web](apps/web) | Chat app and console |
+| [packs/](packs/README.md) | Domain Packs and their schemas |
+| [dbt/](dbt/README.md) | Models that turn the development datasets into the tables the agent reads |
+| [jobs/](jobs/README.md) | Commands for loading data, building packs, onboarding and evaluation |
+| [infra/](infra/README.md) | Image, process supervision and service configuration |
+| [scripts/launcher](scripts/launcher) | The `fitcher` command that starts the image |
+| [docs/](docs) | Decisions, guides and evaluation reports |
 
 ## Branches and commits
 
